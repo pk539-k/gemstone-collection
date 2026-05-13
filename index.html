@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemstone Collection — 106 Legendary Gems</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c8973a;--gl:#e8c96d;--gp:#f5e8c0;
+  --v:#08051a;--v2:#0e0928;--pan:#0c0820;
+  --b:#251848;--b2:#3d2a70;
+  --td:#7060a0;--tm:#a890cc;--th:#e0d4f8;
+  /* ── Consistent font system ── */
+  --font-display:'Georgia',Georgia,serif;   /* titles, gem names, stat values */
+  --font-ui:'Inter','Segoe UI',system-ui,sans-serif; /* all UI text, labels, pills, buttons */
+}
+html,body{
+  height:100%;background:#04020e;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-ui);
+  font-size:13px;
+  -webkit-font-smoothing:antialiased;
+}
+#app{
+  width:100%;max-width:1100px;height:680px;
+  background:var(--v);border-radius:16px;overflow:hidden;
+  border:1px solid var(--b2);display:flex;flex-direction:column;
+  position:relative;
+}
+/* Display font — only for gem titles, stat values and logo */
+.logo-t,
+.dp-name,
+.dp-stat-val,
+#sel-pin-name,
+.tg-nm{font-family:var(--font-display)}
+#glow{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;animation:od 10s ease-in-out infinite alternate}
+@keyframes od{0%{transform:translate(0,0)}100%{transform:translate(14px,10px)}}
+
+/* ── TOP BAR ── */
+#topbar{
+  position:relative;z-index:20;flex-shrink:0;
+  background:linear-gradient(180deg,#0d0a22,#08051a);
+  border-bottom:1px solid var(--b);
+}
+#tbr{display:flex;align-items:center;gap:8px;padding:9px 14px}
+.logo{flex:1}
+.logo-t{font-size:14px;font-weight:700;color:var(--gl);letter-spacing:.16em}
+.logo-s{font-size:9px;color:var(--td);letter-spacing:.1em;margin-top:1px}
+.sp{
+  display:flex;align-items:center;gap:6px;
+  background:var(--pan);border:1px solid var(--b2);border-radius:20px;
+  padding:5px 12px;cursor:text;transition:border-color .15s;
+}
+.sp:focus-within{border-color:var(--gold)}
+.sp i{font-size:13px;color:var(--td)}
+.sp input{background:none;border:none;outline:none;font-size:12px;color:var(--th);width:120px}
+.sp input::placeholder{color:var(--td)}
+.fsel{font-size:11px;padding:5px 9px;border-radius:20px;border:1px solid var(--b2);background:var(--pan);color:var(--tm);cursor:pointer;transition:border-color .15s}
+.fsel:focus{outline:none;border-color:var(--gold)}
+.cnt{font-size:11px;color:#c0b0e0;white-space:nowrap}
+.cnt b{color:var(--gl);font-weight:700}
+#bcrow{
+  padding:3px 14px 7px;display:flex;align-items:center;gap:5px;
+  font-size:11px;color:#b0a0d8;
+}
+.bca{color:var(--gold);cursor:pointer;transition:color .1s}.bca:hover{color:var(--gl)}
+.bcs{color:var(--b2)}.bcc{color:#c0b0e0}
+
+/* ── BODY: three columns ── */
+#body{flex:1;display:flex;overflow:hidden;position:relative;z-index:5}
+
+/* left sidebar — filters */
+#sidebar{
+  width:148px;flex-shrink:0;
+  background:linear-gradient(180deg,#0d0920,#0a0618);
+  border-right:1px solid var(--b);
+  padding:12px 10px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:var(--b) transparent;
+}
+.sb-sec{font-size:9px;color:#9080c0;letter-spacing:.14em;margin:12px 0 6px;text-transform:uppercase}
+.sb-sec:first-child{margin-top:0}
+.tbtn{
+  display:flex;align-items:center;gap:7px;font-size:11px;color:#b0a0d8;
+  padding:5px 7px;border-radius:7px;cursor:pointer;
+  transition:background .15s,color .15s;margin-bottom:2px;
+}
+.tbtn:hover,.tbtn.on{background:#1c1040;color:#f0e8ff}
+.tdot2{width:11px;height:11px;border-radius:3px;flex-shrink:0;border:1px solid rgba(255,255,255,.12)}
+.rbtn{
+  font-size:11px;color:#b0a0d8;padding:4px 7px;border-radius:7px;
+  cursor:pointer;margin-bottom:2px;transition:background .15s,color .15s;
+  display:flex;align-items:center;gap:6px;
+}
+.rbtn:hover,.rbtn.on{background:#1c1040;color:#f0e8ff}
+.rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-note{font-size:10px;color:#9080c0;line-height:1.6;padding:0 2px;margin-top:6px}
+.legend-row{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+
+/* ── NOW VIEWING card (pinned at top, click scrolls to gem) ── */
+#sel-pin{
+  display:none;flex-shrink:0;
+  margin:10px 13px 0;
+  border-radius:12px;border:1px solid var(--gold);
+  background:linear-gradient(135deg,#180f38,#12082a);
+  cursor:pointer;overflow:hidden;
+  transition:opacity .15s;
+}
+#sel-pin:hover{opacity:.92}
+#sel-pin.show{display:block}
+#sel-pin-header{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 12px 6px;
+  background:rgba(200,151,58,.13);
+  border-bottom:1px solid rgba(200,151,58,.2);
+}
+#sel-pin-header-lbl{
+  font-size:9px;color:var(--gold);letter-spacing:.13em;
+  text-transform:uppercase;flex:1;
+}
+#sel-pin-close{
+  background:none;border:none;cursor:pointer;
+  color:var(--td);font-size:15px;line-height:1;padding:0;
+  transition:color .15s;
+}
+#sel-pin-close:hover{color:var(--gl)}
+#sel-pin-body{display:flex;align-items:center;gap:12px;padding:12px}
+#sel-pin-svg{flex-shrink:0}
+#sel-pin-info{flex:1;min-width:0}
+#sel-pin-name{
+  font-size:15px;font-weight:700;color:var(--gl);
+  font-family:var(--font-display);line-height:1.3;margin-bottom:3px;
+}
+#sel-pin-sci{font-size:10px;color:#c0a8e8;font-style:italic;margin-bottom:8px}
+#sel-pin-pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.sp-pill{font-size:10px;padding:3px 9px;border-radius:6px}
+#sel-pin-hint{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;color:#c0b0e0;
+}
+/* divider between now-viewing and rest of grid */
+.grid-divider{
+  font-size:9px;color:#b0a0d8;letter-spacing:.12em;text-transform:uppercase;
+  margin:10px 13px 0;padding-bottom:5px;
+  border-bottom:1px solid var(--b2);display:none;
+}
+.grid-divider.show{display:block}
+/* grid */
+.gems-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:9px;align-content:start}
+.type-group{margin-bottom:14px}
+.tg-hdr{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:8px;margin-bottom:7px}
+.tg-sw{width:13px;height:13px;border-radius:3px;border:1px solid rgba(255,255,255,.15);flex-shrink:0}
+.tg-nm{font-size:13px;color:var(--gl);font-weight:700}
+.tg-ct{font-size:10px;color:#b0a0d8;margin-left:auto}
+.gem-tile{
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:9px 5px 7px;border-radius:10px;border:1px solid var(--b);background:#0d0822;
+  transition:background .15s,border-color .15s,transform .18s;position:relative;
+}
+.gem-tile:hover{background:#180f3a;border-color:var(--b2);transform:translateY(-3px)}
+.gem-tile.sel{border-color:var(--gold);background:#1c1240;animation:sel-pulse 2s ease-in-out infinite}
+@keyframes sel-pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,151,58,.4)}50%{box-shadow:0 0 0 5px rgba(200,151,58,.0)}}
+.gem-tile-name{font-size:9px;text-align:center;line-height:1.3;color:#c8b8e8;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;padding:3rem 1rem;color:#b0a0d8;font-size:13px}
+
+/* ── TIMELINE SCRUBBER ── */
+#tl-rail{
+  flex-shrink:0;height:86px;
+  border-top:2px solid var(--b2);
+  background:#06040f;
+  display:flex;flex-direction:column;
+  position:relative;user-select:none;
+}
+#tl-infobar{
+  display:flex;align-items:center;gap:10px;
+  padding:5px 16px 4px;flex-shrink:0;
+  border-bottom:1px solid var(--b);
+}
+#tl-year-lbl{
+  font-size:13px;font-weight:700;color:var(--gl);
+  font-family:var(--font-display);min-width:78px;
+}
+#tl-desc{font-size:10px;color:#9080c0;flex:1}
+#tl-gcnt{font-size:11px;font-weight:600;color:var(--gl)}
+#tl-reset{
+  font-size:10px;color:var(--td);background:none;
+  border:1px solid var(--b);border-radius:6px;
+  padding:2px 9px;cursor:pointer;transition:all .15s;
+}
+#tl-reset:hover{border-color:var(--gold);color:var(--gl)}
+/* era band row */
+#tl-eras{
+  display:flex;height:16px;flex-shrink:0;overflow:hidden;
+}
+.tl-era{
+  height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border-right:1px solid rgba(255,255,255,.07);flex-shrink:0;cursor:pointer;
+  transition:filter .15s;
+}
+.tl-era:hover{filter:brightness(1.4)}
+/* scrubber track */
+#tl-body{
+  flex:1;display:flex;align-items:center;
+  padding:0 18px;gap:0;position:relative;
+}
+#tl-track{
+  position:relative;flex:1;height:6px;
+  background:var(--b);border-radius:3px;cursor:pointer;
+}
+#tl-fill{
+  position:absolute;left:0;top:0;height:100%;
+  background:linear-gradient(90deg,#3d2a70,var(--gold));
+  border-radius:3px;pointer-events:none;
+  transition:width .06s;
+}
+/* density bumps */
+.tl-bump{
+  position:absolute;bottom:8px;
+  width:2px;border-radius:1px;
+  transform:translateX(-50%);pointer-events:none;
+  transition:opacity .2s,background .2s;
+}
+/* handle */
+#tl-handle{
+  position:absolute;top:50%;
+  transform:translate(-50%,-50%);
+  width:20px;height:20px;border-radius:50%;
+  background:var(--gold);border:3px solid var(--gl);
+  cursor:grab;z-index:10;
+  box-shadow:0 0 10px rgba(200,151,58,.6);
+  transition:box-shadow .15s;
+}
+#tl-handle:active{cursor:grabbing;box-shadow:0 0 18px rgba(200,151,58,.9)}
+/* year ticks below track */
+#tl-ticks{
+  position:absolute;bottom:2px;left:18px;right:18px;
+  pointer-events:none;
+}
+.tl-tick{
+  position:absolute;font-size:8px;color:#5040a0;
+  transform:translateX(-50%);pointer-events:auto;
+  cursor:pointer;white-space:nowrap;
+}
+.tl-tick:hover{color:var(--gl)}
+.tl-tick.maj{color:#7060a0;font-weight:600}
+
+#detail-panel{
+  width:0;flex-shrink:0;overflow:hidden;
+  background:linear-gradient(180deg,#13103a,#0e0b2e);
+  border-left:1px solid var(--b2);
+  transition:width .25s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+#detail-panel.open{width:320px}
+/* Close bar — fixed at top, never scrolls */
+#dp-close-bar{
+  display:flex;align-items:center;justify-content:flex-end;
+  padding:8px 12px 6px;flex-shrink:0;
+  border-bottom:1px solid var(--b2);
+  background:rgba(61,42,112,.3);
+  width:320px;
+}
+#dp-close{
+  display:flex;align-items:center;gap:5px;
+  background:#2a1a50;border:1px solid var(--b2);border-radius:8px;
+  padding:4px 12px;cursor:pointer;color:#d0c0f0;font-size:12px;
+  transition:all .15s;font-weight:500;
+}
+#dp-close:hover{border-color:var(--gold);color:var(--gl);background:#3a2460}
+/* Scrollable content — takes all height after close bar */
+#dp-scroll{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:14px;
+  scrollbar-width:thin;scrollbar-color:var(--b2) transparent;
+  min-height:0;
+}
+#detail-inner{width:100%}
+
+/* detail content — improved contrast throughout */
+.dp-hero{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px;border-radius:11px;
+  border:1px solid var(--b2);
+  background:linear-gradient(135deg,#1e1450,#170e3a);
+  margin-bottom:11px;
+}
+.dp-name{font-size:15px;font-weight:700;color:#f0e8ff;font-family:var(--font-display);margin-bottom:3px;line-height:1.3}
+.dp-sci{font-size:11px;color:#c0a8e8;font-style:italic;margin-bottom:8px}
+.dp-pills{display:flex;gap:4px;flex-wrap:wrap}
+.dpp{font-size:10px;padding:3px 9px;border-radius:5px;font-weight:500}
+.dp-desc{
+  font-size:12px;color:#d8ccf0;line-height:1.8;
+  padding:11px 13px;border-radius:8px;
+  background:#0e0b28;border:1px solid var(--b2);
+  margin-bottom:10px;
+}
+.dp-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.dp-stat{background:#1a1240;border:1px solid var(--b2);border-radius:8px;padding:9px 11px}
+.dp-stat-lbl{font-size:10px;color:#9880cc;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;font-weight:500}
+.dp-stat-val{font-size:12px;color:#f0e8ff;font-family:var(--font-display);line-height:1.4}
+.dp-related-lbl{font-size:10px;color:#b0a0d8;letter-spacing:.1em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--b2);text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+.dp-related-lbl b{color:var(--gl)}
+.dp-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-bottom:10px}
+.dp-nav{display:flex;gap:6px;margin-top:2px}
+.dp-nav-btn{
+  flex:1;padding:8px;border-radius:8px;border:1px solid var(--b2);
+  background:#1a1240;color:var(--gl);font-size:11px;cursor:pointer;
+  transition:background .15s,border-color .15s;
+  text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;
+}
+.dp-nav-btn:hover{background:#241860;border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ambient glow -->
+  <div id="glow">
+    <div class="orb" style="width:320px;height:320px;left:-100px;top:-100px;background:radial-gradient(circle,rgba(90,50,200,.07),transparent 70%);animation-duration:10s"></div>
+    <div class="orb" style="width:260px;height:260px;right:-80px;top:60px;background:radial-gradient(circle,rgba(200,150,50,.05),transparent 70%);animation-duration:13s;animation-delay:-4s"></div>
+    <div class="orb" style="width:200px;height:200px;left:38%;bottom:-60px;background:radial-gradient(circle,rgba(70,30,150,.06),transparent 70%);animation-duration:15s;animation-delay:-8s"></div>
+  </div>
+
+  <!-- top bar -->
+  <div id="topbar">
+    <div id="tbr">
+      <div class="logo">
+        <div class="logo-t">GEMSTONE COLLECTION</div>
+        <div class="logo-s">106 LEGENDARY GEMS</div>
+      </div>
+      <div class="sp">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="fsearch" placeholder="Search gems…" oninput="applyFilters()">
+      </div>
+      <select class="fsel" id="forigin" onchange="applyFilters()"><option value="">All origins</option></select>
+      <select class="fsel" id="fera" onchange="applyFilters()">
+        <option value="">All eras</option>
+        <option>Ancient</option><option>Medieval</option>
+        <option>Early Modern</option><option>Modern</option>
+      </select>
+      <span class="cnt"><b id="cnum">106</b> gems</span>
+    </div>
+    <div id="bcrow">
+      <span class="bca" onclick="filterType('All')" id="bc-home">All gems</span>
+      <span class="bcs" id="bc-s1" style="display:none">›</span>
+      <span class="bca" id="bc-type" style="display:none" onclick="filterType(activeType)"></span>
+    </div>
+  </div>
+
+  <!-- body -->
+  <div id="body">
+    <!-- filter sidebar -->
+    <div id="sidebar">
+      <div class="sb-sec">Gem type</div>
+      <div id="type-list"></div>
+      <div class="sb-sec">Rarity</div>
+      <div id="rare-list"></div>
+      <div class="sb-sec">Legend</div>
+      <div class="sb-note">Gem size = carat weight<br>Ring = rarity</div>
+      <div style="margin-top:8px">
+        <div class="legend-row"><span class="rdot" style="background:#28a040"></span><span style="font-size:10px;color:var(--td)">Common</span></div>
+        <div class="legend-row"><span class="rdot" style="background:#1868c8"></span><span style="font-size:10px;color:var(--td)">Rare</span></div>
+        <div class="legend-row"><span class="rdot" style="background:#b030e0"></span><span style="font-size:10px;color:var(--td)">Ultra Rare</span></div>
+      </div>
+    </div>
+
+    <!-- centre column: gem grid + timeline scrubber stacked -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0">
+
+      <!-- gem grid panel -->
+      <div id="gem-panel-wrap" style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0">
+
+      <!-- NOW VIEWING card — pinned at top, click = scroll to gem in grid -->
+      <div id="sel-pin" onclick="scrollToSelected()" title="Click to find this gem in the list below">
+        <div id="sel-pin-header">
+          <i class="ti ti-player-play" style="font-size:11px;color:var(--gold)" aria-hidden="true"></i>
+          <span id="sel-pin-header-lbl">Now viewing</span>
+          <span id="sel-pin-hint">
+            <i class="ti ti-arrow-down" style="font-size:11px;vertical-align:-1px" aria-hidden="true"></i>
+            Scroll to gem
+          </span>
+          <button id="sel-pin-close" onclick="event.stopPropagation();closeDetail()" aria-label="Close">
+            <i class="ti ti-x" style="font-size:14px;vertical-align:-1px" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="sel-pin-body">
+          <div id="sel-pin-svg"></div>
+          <div id="sel-pin-info">
+            <div id="sel-pin-name"></div>
+            <div id="sel-pin-sci"></div>
+            <div id="sel-pin-pills"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- divider label between now-viewing and rest of grid -->
+      <div class="grid-divider" id="grid-divider"></div>
+
+      <div id="gem-panel" style="flex:1;overflow-y:auto;overflow-x:hidden;padding:13px;scrollbar-width:thin;scrollbar-color:var(--b) transparent"></div>
+    </div>
+    <!-- end gem-panel-wrap -->
+
+    <!-- TIMELINE SCRUBBER — always visible at bottom of centre column -->
+    <div id="tl-rail">
+      <div id="tl-infobar">
+        <i class="ti ti-timeline" style="font-size:13px;color:var(--gold)" aria-hidden="true"></i>
+        <span id="tl-year-lbl">All time</span>
+        <span id="tl-desc">Drag the handle or click a year to filter gems by discovery date</span>
+        <span id="tl-gcnt"></span>
+        <button id="tl-reset" onclick="resetTimeline()">Show all</button>
+      </div>
+      <div id="tl-eras"></div>
+      <div id="tl-body">
+        <div id="tl-track">
+          <div id="tl-fill"></div>
+          <div id="tl-handle"></div>
+        </div>
+      </div>
+      <div id="tl-ticks"></div>
+    </div>
+
+    </div>
+    <!-- end centre column -->
+    <div id="detail-panel">
+      <!-- Close button — fixed header, never scrolls -->
+      <div id="dp-close-bar">
+        <button id="dp-close" onclick="closeDetail()" aria-label="Close detail">
+          <i class="ti ti-x" style="font-size:13px" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <!-- Scrollable content area -->
+      <div id="dp-scroll">
+        <div id="detail-inner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPES=['Diamond','Ruby','Emerald','Sapphire','Opal','Pearl','Amethyst','Topaz','Jade','Garnet'];
+const TC={Diamond:'#a8d0f0',Ruby:'#f03060',Emerald:'#30c870',Sapphire:'#3080f0',Opal:'#f080c8',Pearl:'#f0e0c0',Amethyst:'#b050e8',Topaz:'#f0a030',Jade:'#30c880',Garnet:'#d02040'};
+const TC_DK={Diamond:'#1a3a6a',Ruby:'#6a0818',Emerald:'#0a4820',Sapphire:'#0a2870',Opal:'#5a0840',Pearl:'#5a4010',Amethyst:'#380870',Topaz:'#604000',Jade:'#0a4830',Garnet:'#5a0810'};
+const TC_MD={Diamond:'#4888c0',Ruby:'#c02040',Emerald:'#189858',Sapphire:'#1858c8',Opal:'#b050a0',Pearl:'#c09060',Amethyst:'#8030c0',Topaz:'#c08018',Jade:'#189860',Garnet:'#a81830'};
+const RC={'Common':'#28a040','Rare':'#1868c8','Ultra Rare':'#b030e0'};
+const ORIGINS=['India','Brazil','Colombia','Myanmar','Australia','Sri Lanka','South Africa','Russia','Afghanistan','Tanzania','Zambia','Madagascar','USA','Canada','Mexico','Scotland','Nigeria'];
+
+const GEMS=[
+  {name:'Hope Diamond',type:'Diamond',carat:45.52,origin:'India',rarity:'Ultra Rare',era:'Early Modern',year:1653,sci:'Blue Boron Diamond',desc:'The most famous diamond in the world. Its deep blue colour comes from trace amounts of boron in its crystal structure. Housed at the Smithsonian Institution, Washington D.C. Worn by Louis XIV of France — many believe it carries a terrible curse that brought misfortune to every owner.',facts:{discovered:'1653',location:'Kollur Mine, India',currentHome:'Smithsonian Institution, USA',colour:'Deep Blue',cut:'Cushion antique'}},
+  {name:'Koh-i-Noor',type:'Diamond',carat:105.6,origin:'India',rarity:'Ultra Rare',era:'Medieval',year:1306,sci:'Colourless Diamond',desc:'One of the largest cut diamonds in the world. Its name means "Mountain of Light" in Persian. Passed through Mughal, Persian, Afghan, Sikh and British Empires over seven centuries. Now set in the British Crown Jewels at the Tower of London.',facts:{discovered:'1306',location:'Golconda, India',currentHome:'Tower of London, UK',colour:'Colourless',cut:'Oval brilliant'}},
+  {name:'Cullinan Diamond',type:'Diamond',carat:3106,origin:'South Africa',rarity:'Ultra Rare',era:'Modern',year:1905,sci:'Type IIa Colourless Diamond',desc:'The largest gem-quality rough diamond ever found. Discovered in 1905 at the Premier No.2 mine by Frederick Wells. Cut into 9 major stones and 96 smaller ones — all part of the British Crown Jewels. The Great Star of Africa alone weighs 530.2 carats.',facts:{discovered:'1905',location:'Premier Mine, South Africa',currentHome:'Tower of London, UK',colour:'Colourless',cut:'Pear & Cushion brilliant'}},
+  {name:'Pink Star Diamond',type:'Diamond',carat:59.6,origin:'South Africa',rarity:'Ultra Rare',era:'Modern',year:1999,sci:'Type IIa Pink Diamond',desc:'The most expensive gemstone ever sold at auction — $71.2 million at Sotheby\'s Hong Kong in 2017. Found by De Beers in 1999 and polished over two years. Its extraordinary vivid pink colour comes from a rare distortion in the crystal lattice called plastic deformation.',facts:{discovered:'1999',location:'De Beers mine, South Africa',currentHome:'Private collection',colour:'Fancy Vivid Pink',cut:'Modified oval brilliant'}},
+  {name:'Black Orlov Diamond',type:'Diamond',carat:67.5,origin:'India',rarity:'Ultra Rare',era:'Early Modern',year:1700,sci:'Type IIa Black Diamond',desc:'Known as the Eye of Brahma Diamond. Originally 195 carats, said to have been pried from the eye of a Hindu idol. Three successive owners reportedly leapt to their deaths. The stone was cut into three pieces to break the curse.',facts:{discovered:'c.1700s',location:'India',currentHome:'Private collection',colour:'Gunmetal black',cut:'Cushion'}},
+  {name:'Sancy Diamond',type:'Diamond',carat:55.23,origin:'India',rarity:'Ultra Rare',era:'Early Modern',year:1570,sci:'Pale Yellow Diamond',desc:'One of the first large diamonds to be cut with symmetrical facets. Owned by Henry III of France and James I of England. A French ambassador once had a messenger swallow it to keep it safe during a dangerous diplomatic journey.',facts:{discovered:'c.1570',location:'Golconda, India',currentHome:'Louvre Museum, Paris',colour:'Pale yellow',cut:'Modified briolette'}},
+  {name:'Regent Diamond',type:'Diamond',carat:140.64,origin:'India',rarity:'Ultra Rare',era:'Early Modern',year:1698,sci:'Type IIa Diamond',desc:'Discovered by a slave in the Golconda mines who hid it in a self-inflicted wound on his leg to smuggle it out. Set in the coronation crown of Louis XV and later in the hilt of Napoleon Bonaparte\'s sword. Now in the Louvre.',facts:{discovered:'1698',location:'Partial Mine, India',currentHome:'Louvre Museum, Paris',colour:'Colourless',cut:'Cushion brilliant'}},
+  {name:'Wittelsbach-Graff',type:'Diamond',carat:31.06,origin:'India',rarity:'Ultra Rare',era:'Early Modern',year:1664,sci:'Deep Blue Diamond',desc:'A deep-blue diamond with VS2 clarity, given as a dowry by King Philip IV of Spain. Controversially recut by jeweller Laurence Graff in 2008, reducing its weight from 35.56 to 31.06 carats but improving its colour to Fancy Deep Blue.',facts:{discovered:'c.1664',location:'Golconda, India',currentHome:'Private collection',colour:'Deep blue',cut:'Modified brilliant'}},
+  {name:'Rosser Reeves Ruby',type:'Ruby',carat:138.7,origin:'Sri Lanka',rarity:'Ultra Rare',era:'Modern',year:1953,sci:'Star Corundum Ruby',desc:'One of the world\'s largest and finest star rubies, displaying a perfect six-rayed star caused by microscopic rutile needles inside the stone. Advertising executive Rosser Reeves called it his "baby" and carried it as a lucky charm for years before donating it to the Smithsonian.',facts:{discovered:'c.1953',location:'Ratnapura, Sri Lanka',currentHome:'Smithsonian Institution',colour:'Deep red',cut:'Cabochon star'}},
+  {name:'DeLong Star Ruby',type:'Ruby',carat:100.32,origin:'Myanmar',rarity:'Ultra Rare',era:'Modern',year:1930,sci:'Star Corundum',desc:'One of the finest star rubies in the world. Famously stolen from the American Museum of Natural History in 1964 along with the Star of India sapphire. A ransom of $25,000 and a Miami football player was exchanged for its safe return three days later.',facts:{discovered:'c.1930',location:'Mogok, Myanmar',currentHome:'American Museum of Natural History',colour:'Deep pinkish red',cut:'Cabochon star'}},
+  {name:'Black Prince\'s Ruby',type:'Ruby',carat:170,origin:'Afghanistan',rarity:'Ultra Rare',era:'Medieval',year:1367,sci:'Red Spinel (misidentified)',desc:'Despite its name, this is actually a large red spinel, not a ruby. In English royal history since 1367. Set in the Imperial State Crown with a bullet-sized hole drilled by a previous owner. Henry V wore it at the Battle of Agincourt in 1415.',facts:{discovered:'c.1367',location:'Badakhshan, Afghanistan',currentHome:'Imperial State Crown, UK',colour:'Blood red',cut:'Polished cabochon'}},
+  {name:'Sunrise Ruby',type:'Ruby',carat:25.59,origin:'Myanmar',rarity:'Ultra Rare',era:'Modern',year:1995,sci:'Chromium Corundum',desc:'The most expensive ruby ever auctioned — $30.42 million at Sotheby\'s Geneva in 2015. Named after a poem by Rumi. Its exceptional pigeon-blood colour and unheated status place it at the absolute pinnacle of ruby quality worldwide.',facts:{discovered:'c.1995',location:'Mogok Valley, Myanmar',currentHome:'Private collection',colour:'Vivid pigeon-blood red',cut:'Cushion mixed'}},
+  {name:'Mughal Emerald',type:'Emerald',carat:217.8,origin:'Colombia',rarity:'Ultra Rare',era:'Early Modern',year:1695,sci:'Beryl — Vanadium/Chromium',desc:'One of the most important Mughal-era emeralds known. Inscribed with Islamic prayers on one side and floral patterns on the other. Likely owned by a Mughal emperor and sold at Christie\'s in 2001 for $2.2 million — a record for an emerald at the time.',facts:{discovered:'c.1695',location:'Muzo Mine, Colombia',currentHome:'Private collection',colour:'Deep green',cut:'Engraved tablet slab'}},
+  {name:'Duke of Devonshire Emerald',type:'Emerald',carat:1383.95,origin:'Colombia',rarity:'Ultra Rare',era:'Modern',year:1831,sci:'Beryl Crystal (rough)',desc:'The largest uncut emerald crystal in existence. Gifted to the 6th Duke of Devonshire by Emperor Dom Pedro I of Brazil as a gesture of friendship in 1831. Later displayed at Chatsworth House and the Natural History Museum in London.',facts:{discovered:'c.1831',location:'Colombia',currentHome:'Natural History Museum, London',colour:'Emerald green',cut:'Natural crystal (uncut)'}},
+  {name:'Chalk Emerald',type:'Emerald',carat:37.82,origin:'Colombia',rarity:'Ultra Rare',era:'Modern',year:1900,sci:'Beryl — Chromium/Vanadium',desc:'Considered one of the world\'s finest emeralds for its extraordinary deep colour saturation and exceptional clarity with minimal inclusions. Originally the central stone of an Indian maharaja\'s necklace. Now at the Smithsonian Institution.',facts:{discovered:'c.1900',location:'Colombia',currentHome:'Smithsonian Institution',colour:'Deep green',cut:'Step/emerald cut'}},
+  {name:'Gachala Emerald',type:'Emerald',carat:858,origin:'Colombia',rarity:'Ultra Rare',era:'Modern',year:1967,sci:'Beryl Crystal',desc:'One of the largest gem-quality emeralds ever found. Discovered in 1967 at the Vega de San Juan mine in Colombia. Named after the municipality of Gachala. Now on permanent display at the Smithsonian Institution.',facts:{discovered:'1967',location:'Gachala, Colombia',currentHome:'Smithsonian Institution',colour:'Deep emerald green',cut:'Natural rough crystal'}},
+  {name:'Star of India Sapphire',type:'Sapphire',carat:563.35,origin:'Sri Lanka',rarity:'Ultra Rare',era:'Modern',year:1900,sci:'Star Corundum',desc:'The largest and most famous star sapphire in the world, estimated to be 2 billion years old. Famously stolen from the American Museum of Natural History in 1964 by a gang led by "Murph the Surf." It was recovered from a Miami phone booth three days later.',facts:{discovered:'c.1900',location:'Sri Lanka',currentHome:'American Museum of Natural History',colour:'Blue-grey',cut:'Cabochon star'}},
+  {name:'Logan Sapphire',type:'Sapphire',carat:422.99,origin:'Sri Lanka',rarity:'Ultra Rare',era:'Modern',year:1960,sci:'Blue Corundum',desc:'The second largest faceted blue sapphire in the world. Deep cornflower blue with no heat treatment — extraordinary at this size. Gifted to the Smithsonian Institution by Mrs John A. Logan in 1960. Set in a brooch surrounded by 20 round diamonds.',facts:{discovered:'c.1950s',location:'Sri Lanka',currentHome:'Smithsonian Institution',colour:'Deep cornflower blue',cut:'Step/emerald cut'}},
+  {name:'Blue Belle of Asia',type:'Sapphire',carat:392.52,origin:'Sri Lanka',rarity:'Ultra Rare',era:'Modern',year:1926,sci:'Ceylon Sapphire',desc:'Found in Ceylon (now Sri Lanka) in 1926. Sold for $17.3 million at Christie\'s Geneva in 2014, the most expensive sapphire at auction at that time. Set in a platinum necklace surrounded by 378 round diamonds.',facts:{discovered:'1926',location:'Sri Lanka',currentHome:'Private collection',colour:'Cornflower blue',cut:'Cushion'}},
+  {name:'Tanzanite Block D',type:'Sapphire',carat:737,origin:'Tanzania',rarity:'Ultra Rare',era:'Modern',year:2020,sci:'Blue-violet Zoisite',desc:'The largest tanzanite ever found. Discovered by miner Saniniu Laizer in 2020 near Simanjiro, Tanzania. He sold it directly to the Tanzanian government for 7.7 billion Tanzanian shillings ($3.3 million). Tanzanite is found only near Mount Kilimanjaro.',facts:{discovered:'2020',location:'Simanjiro, Tanzania',currentHome:'Tanzanian Government',colour:'Violet-blue',cut:'Natural rough crystal'}},
+  {name:'Kashmir Sapphire',type:'Sapphire',carat:27.68,origin:'Afghanistan',rarity:'Ultra Rare',era:'Modern',year:1882,sci:'Cornflower Corundum',desc:'The most coveted sapphire origin in the world. Kashmir sapphires have a distinctive velvety blue quality caused by microscopic inclusions that scatter light. The original Kashmir deposit was discovered in 1882 after a landslide and was exhausted within a few decades.',facts:{discovered:'1882',location:'Padar, Kashmir, India',currentHome:'Private collection',colour:'Velvety cornflower blue',cut:'Oval mixed'}},
+  {name:'Olympic Australis Opal',type:'Opal',carat:17000,origin:'Australia',rarity:'Ultra Rare',era:'Modern',year:1956,sci:'Hydrated Silicon Dioxide',desc:'The largest and most valuable gem opal ever found. Discovered during the 1956 Melbourne Olympics at Coober Pedy, South Australia, at a depth of 30 feet. 99% gem quality and 11 inches long. Valued at over $2.5 million. Named in honour of the Games.',facts:{discovered:'1956',location:'Coober Pedy, Australia',currentHome:'Altmann & Cherny Jewellers',colour:'White with brilliant play-of-colour',cut:'Natural rough'}},
+  {name:'Aurora Australis Opal',type:'Opal',carat:180,origin:'Australia',rarity:'Ultra Rare',era:'Modern',year:1938,sci:'Black Opal',desc:'The world\'s most valuable black opal, displaying an extraordinary red harlequin pattern on a jet-black background — the rarest and most prized pattern in opal collecting. Discovered at Lightning Ridge, New South Wales, in 1938.',facts:{discovered:'1938',location:'Lightning Ridge, NSW, Australia',currentHome:'Private collection',colour:'Black with red harlequin',cut:'Natural freeform cabochon'}},
+  {name:'Virgin Rainbow Opal',type:'Opal',carat:72.65,origin:'Australia',rarity:'Ultra Rare',era:'Modern',year:2003,sci:'Crystal Opal',desc:'Called the most opalescent opal ever found. It glows in the dark due to natural fluorescence caused by organic matter within it. Discovered in 2003 by miner John Dunstan near Coober Pedy. Now in the South Australian Museum, valued at AUD $1 million.',facts:{discovered:'2003',location:'Coober Pedy, Australia',currentHome:'South Australian Museum',colour:'Full-spectrum play-of-colour',cut:'Natural freeform'}},
+  {name:'La Peregrina Pearl',type:'Pearl',carat:223,origin:'Mexico',rarity:'Ultra Rare',era:'Early Modern',year:1513,sci:'Natural Saltwater Pearl',desc:'One of the most famous natural pearls in history, discovered off the coast of Panama in 1513. Owned by Mary I of England and multiple Spanish monarchs. Purchased by Richard Burton for Elizabeth Taylor in 1969, who had Cartier set it in a magnificent ruby and diamond necklace.',facts:{discovered:'c.1513',location:'Gulf of Panama',currentHome:'Private collection',colour:'White with pink overtone',cut:'Natural teardrop drop'}},
+  {name:'Abernathy Pearl',type:'Pearl',carat:44,origin:'Scotland',rarity:'Ultra Rare',era:'Modern',year:1967,sci:'Freshwater River Pearl',desc:'The finest freshwater pearl ever found in Scotland. Discovered by amateur pearl fisher Bill Abernathy in the River Tay in 1967. Known as the Pearl of Pearls, it inspired a traditional Scottish ballad. The pearl remains in Perth to this day.',facts:{discovered:'1967',location:'River Tay, Perthshire, Scotland',currentHome:'Cairncross Jewellers, Perth',colour:'Cream-white',cut:'Natural baroque teardrop'}},
+  {name:'Alexandrite Tsar Stone',type:'Amethyst',carat:65,origin:'Russia',rarity:'Ultra Rare',era:'Modern',year:1830,sci:'Chrysoberyl — Chromium',desc:'A dramatic colour-change chrysoberyl appearing vivid green in daylight and deep red under incandescent light. The finest specimens come from Russia\'s Ural Mountains. Named after Tsar Alexander II on his coming-of-age day in 1834. The Russian national stone.',facts:{discovered:'c.1830',location:'Ural Mountains, Russia',currentHome:'Various collections',colour:'Green (day) / Red (incandescent)',cut:'Oval mixed'}},
+  {name:'Delhi Purple Sapphire',type:'Amethyst',carat:180,origin:'India',rarity:'Rare',era:'Modern',year:1857,sci:'Amethyst Quartz',desc:'Stolen from the Temple of Indra during the Indian Mutiny of 1857. Its owners suffered terrible misfortune and donated it to the Natural History Museum with a note warning never to open its box. It is actually a large amethyst, not a sapphire as the name suggests.',facts:{discovered:'c.1857',location:'India',currentHome:'Natural History Museum, London',colour:'Violet purple',cut:'Oval cabochon'}},
+  {name:'Imperial Jade Boulder',type:'Jade',carat:5000,origin:'Myanmar',rarity:'Ultra Rare',era:'Modern',year:1800,sci:'Jadeite — Sodium Al Silicate',desc:'Imperial green jadeite — the most valuable jade in the world, prized for millennia by Chinese culture. Its deep emerald-green colour comes from chromium. A single fine-quality jade boulder can sell for tens of millions of dollars at Sotheby\'s or Christie\'s Hong Kong.',facts:{discovered:'c.1800s',location:'Hpakant, Kachin, Myanmar',currentHome:'Various collections',colour:'Imperial green',cut:'Varies by piece'}},
+  {name:'Sleeping Beauty Turquoise',type:'Jade',carat:500,origin:'USA',rarity:'Rare',era:'Modern',year:1970,sci:'Copper Aluminium Phosphate',desc:'The most prized American turquoise, from the Sleeping Beauty Mine in Globe, Arizona. Pure sky blue with no matrix (veining) — the rarest and most sought-after form of turquoise. The mine closed in 2012, making existing stones increasingly rare and valuable.',facts:{discovered:'c.1970',location:'Globe, Arizona, USA',currentHome:'Various collections',colour:'Pure sky blue',cut:'Varies/cabochon'}},
+  {name:'Blue Garnet (Madagascar)',type:'Garnet',carat:4.2,origin:'Madagascar',rarity:'Ultra Rare',era:'Modern',year:1998,sci:'Pyrope-Spessartine Garnet',desc:'The rarest colour-change garnet ever discovered. Appears blue-green in daylight and changes to purple-red under incandescent light. Discovered in 1998 near Bekily, Madagascar. Only a handful of faceted specimens exist worldwide. Commands over $1.5 million per carat.',facts:{discovered:'1998',location:'Bekily, Madagascar',currentHome:'Private collections',colour:'Blue-green (day) / Purple-red (inc.)',cut:'Round brilliant'}},
+  {name:'Painite Crystal',type:'Garnet',carat:2.1,origin:'Myanmar',rarity:'Ultra Rare',era:'Modern',year:1951,sci:'Calcium Zirconium Borate',desc:'For decades considered the rarest mineral on Earth. The first crystal was discovered in Myanmar in 1951 by British gemologist Arthur Pain, after whom it was named. Until 2001, only two crystals were known. Even today, only a few dozen gem-quality specimens exist globally.',facts:{discovered:'1951',location:'Mogok, Myanmar',currentHome:'Natural History Museum, London',colour:'Dark brownish-red to orange',cut:'Faceted oval'}},
+  {name:'Demantoid Garnet',type:'Garnet',carat:6.8,origin:'Russia',rarity:'Ultra Rare',era:'Modern',year:1853,sci:'Calcium Iron Silicate',desc:'The rarest and most valuable garnet variety, with a fire — dispersion of white light into spectral colours — that actually exceeds that of diamond. Discovered in Russia\'s Ural Mountains in 1853. Famously used by Carl Fabergé in his legendary Imperial Easter Eggs.',facts:{discovered:'1853',location:'Ural Mountains, Russia',currentHome:'Various collections',colour:'Vivid green',cut:'Round or oval brilliant'}},
+  {name:'Imperial Topaz (Braganza)',type:'Topaz',carat:1680,origin:'Brazil',rarity:'Rare',era:'Modern',year:1740,sci:'Aluminium Fluorosilicate',desc:'Imperial topaz is the rarest and most valuable topaz variety, showing a rich orange to pink-orange colour. The Braganza stone was once set in the Portuguese Crown Jewels and mistakenly believed to be the largest diamond in the world. Brazil\'s Ouro Preto region remains the primary source.',facts:{discovered:'c.1740',location:'Minas Gerais, Brazil',currentHome:'Smithsonian Institution',colour:'Orange-pink (imperial)',cut:'Various'}},
+  {name:'Paraiba Tourmaline',type:'Topaz',carat:10.2,origin:'Brazil',rarity:'Ultra Rare',era:'Modern',year:1989,sci:'Copper-bearing Elbaite',desc:'A neon blue-green tourmaline first discovered in Paraiba state, Brazil in 1989 after miner Heitor Dimas Barbosa spent five years digging. Its extraordinary swimming-pool blue-green colour comes uniquely from copper and manganese. Sells for over $10,000 per carat.',facts:{discovered:'1989',location:'Paraiba state, Brazil',currentHome:'Various collections',colour:'Neon blue-green',cut:'Various'}},
+];
+
+function rng(s){let x=Math.sin(s*9301+49297)*233280;return Math.abs(x-Math.floor(x))}
+const EXTRA={
+  Diamond:['Dresden Green','Florentine Diamond','Nassak Diamond','Jubilee Diamond','Orlov Diamond','Shah Diamond','Tiffany Yellow Diamond','Centenary Diamond','Millennium Star Diamond'],
+  Ruby:['Carmen Lucia Ruby','Edwardes Ruby','Hixon Ruby','Liberty Bell Ruby','Mogok Star Ruby','Patiala Ruby','Rajaratna Ruby'],
+  Emerald:['Trapiche Emerald','Patricia Emerald','Rockefeller Emerald','Fura Emerald','Hooker Emerald'],
+  Sapphire:['Bismarck Sapphire','Rockefeller Sapphire','Star of Bombay','Stuart Sapphire','Padparadscha Sapphire','Millennium Sapphire'],
+  Opal:['Fire Queen Opal','Flame Queen Opal','Galaxy Opal','Pride of Australia','Andamooka Opal'],
+  Pearl:['Hope Pearl','Southern Cross Pearl','Big Pink Pearl','Azra Pearl'],
+  Amethyst:['Siberian Amethyst','Duchess of Windsor Amethyst','Vera Cruz Amethyst'],
+  Topaz:['American Golden Topaz','Champagne Topaz','Blue Empress Topaz'],
+  Jade:['Doubly Fortunate Jade','Hutton-Mdivani Jadeite','Meiyintang Spinach Jade'],
+  Garnet:['Hessonite Star Garnet','Tsavorite King','Spessartite Mandarin','Malaia Garnet','Umbalite Garnet','Tsavorite Premier']
+};
+const ERAS2=['Ancient','Medieval','Early Modern','Modern'];
+for(let i=0;i<71;i++){
+  const s=i*31+500;
+  const t=TYPES[Math.floor(rng(s)*TYPES.length)];
+  const o=ORIGINS[Math.floor(rng(s*3)*ORIGINS.length)];
+  const r=['Common','Rare','Ultra Rare'][Math.floor(rng(s*5)*3)];
+  const c=Math.round((2+rng(s*7)*400)*10)/10;
+  const era=ERAS2[Math.floor(rng(s*9)*4)];
+  const yr=era==='Ancient'?Math.floor(-2000+rng(s*11)*2500):era==='Medieval'?Math.floor(500+rng(s*11)*1000):era==='Early Modern'?Math.floor(1500+rng(s*11)*300):Math.floor(1800+rng(s*11)*224);
+  const ex=EXTRA[t]||[];
+  const nm=i<ex.length?ex[i]:`${o} ${t} ${String.fromCharCode(65+i%26)}`;
+  GEMS.push({name:nm,type:t,carat:c,origin:o,rarity:r,era,year:yr,sci:`${t} Variety`,desc:`A notable ${t.toLowerCase()} specimen from ${o} with significant historical and mineralogical value, representing the rich geological heritage of its origin region.`,facts:{discovered:yr+(yr<0?' BCE':' CE'),location:o,currentHome:'Various collections',colour:`${t} characteristic`,cut:'Varies'}});
+}
+
+// Sort GEMS: by type (matching sidebar order), then alphabetically within each type
+// This ensures Prev/Next walks: all Diamonds → all Rubies → all Emeralds etc.
+GEMS.sort((a,b)=>{
+  const ti=TYPES.indexOf(a.type)-TYPES.indexOf(b.type);
+  if(ti!==0)return ti;
+  return a.name.localeCompare(b.name);
+});
+
+const oSel=document.getElementById('forigin');
+[...new Set(GEMS.map(g=>g.origin))].sort().forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;oSel.appendChild(op)});
+
+let activeType='All',activeRarity='',selectedGem=null;
+const ALL_C=GEMS.map(g=>g.carat);
+const MAX_C=Math.max(...ALL_C.map(c=>Math.min(c,2000)));
+
+/* ── build sidebar ── */
+const tl=document.getElementById('type-list');
+['All',...TYPES].forEach(t=>{
+  const d=document.createElement('div');d.className='tbtn'+(t==='All'?' on':'');
+  d.innerHTML=t==='All'?`<span class="tdot2" style="background:linear-gradient(135deg,#f03060,#3080f0,#30c870)"></span>All gems`:
+    `<span class="tdot2" style="background:${TC[t]}"></span>${t}`;
+  d.onclick=()=>{document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('on'));d.classList.add('on');activeType=t;updateBC();applyFilters()};
+  tl.appendChild(d);
+});
+const rl=document.getElementById('rare-list');
+['All','Common','Rare','Ultra Rare'].forEach(r=>{
+  const d=document.createElement('div');d.className='rbtn'+(r==='All'?' on':'');
+  const col=r==='All'?'var(--td)':RC[r];
+  d.innerHTML=`<span class="rdot" style="background:${col}"></span>${r==='All'?'All rarities':r}`;
+  d.onclick=()=>{document.querySelectorAll('.rbtn').forEach(x=>x.classList.remove('on'));d.classList.add('on');activeRarity=r==='All'?'':r;applyFilters()};
+  rl.appendChild(d);
+});
+
+function getFiltered(){
+  const q=document.getElementById('fsearch').value.toLowerCase();
+  const o=document.getElementById('forigin').value;
+  const e=document.getElementById('fera').value;
+  return GEMS.filter(g=>{
+    if(activeType!=='All'&&g.type!==activeType)return false;
+    if(activeRarity&&g.rarity!==activeRarity)return false;
+    if(o&&g.origin!==o)return false;
+    if(e&&g.era!==e)return false;
+    if(q&&!g.name.toLowerCase().includes(q)&&!g.type.toLowerCase().includes(q)&&!g.origin.toLowerCase().includes(q))return false;
+    if(activeYear!==null&&g.year>activeYear)return false;
+    return true;
+  });
+}
+
+/* ══════════════════════════════════════════
+   TIMELINE SCRUBBER
+   - Era colour bands: click to jump to that era
+   - Gold handle: drag left/right to scrub through years
+   - Gem density bumps show where gems cluster in time
+   - Grid filters live to gems discovered ≤ chosen year
+   - "Show all" resets to full collection
+══════════════════════════════════════════ */
+const TL_START=-600, TL_END=2026, TL_SPAN=TL_END-TL_START;
+let activeYear=null, tlDrag=false;
+
+const ERA_META=[
+  {label:'Ancient',   start:-600, end:500,  fill:'rgba(160,100,20,.55)', text:'#d4a860'},
+  {label:'Medieval',  start:500,  end:1500, fill:'rgba(70,30,130,.55)',  text:'#b090d8'},
+  {label:'Early Mod', start:1500, end:1800, fill:'rgba(20,55,110,.55)',  text:'#80a8e0'},
+  {label:'Modern',    start:1800, end:2026, fill:'rgba(10,90,50,.55)',   text:'#70c898'},
+];
+
+function pctOf(yr){ return (yr-TL_START)/TL_SPAN; }
+
+function buildTimeline(){
+  const eraRow=document.getElementById('tl-eras');
+  eraRow.innerHTML='';
+  ERA_META.forEach(e=>{
+    const w=((e.end-e.start)/TL_SPAN*100).toFixed(2);
+    const seg=document.createElement('div');
+    seg.className='tl-era';
+    seg.style.cssText=`width:${w}%;background:${e.fill};color:${e.text}`;
+    seg.textContent=e.label;
+    seg.title='Jump to '+e.label;
+    seg.onclick=()=>scrubTo(pctOf(Math.round((e.start+e.end)/2)));
+    eraRow.appendChild(seg);
+  });
+
+  // Density bumps
+  const track=document.getElementById('tl-track');
+  track.querySelectorAll('.tl-bump').forEach(b=>b.remove());
+  GEMS.forEach(g=>{
+    const pct=(pctOf(g.year)*100).toFixed(3);
+    const h=g.rarity==='Ultra Rare'?9:g.rarity==='Rare'?6:3;
+    const b=document.createElement('div');
+    b.className='tl-bump';
+    b.id='bump-'+g.name.replace(/[^a-z0-9]/gi,'_');
+    b.style.cssText=`left:${pct}%;height:${h}px;background:${TC[g.type]||'#888'};opacity:.35`;
+    track.appendChild(b);
+  });
+
+  // Year tick labels
+  const ticks=document.getElementById('tl-ticks');
+  ticks.innerHTML='';
+  [-500,0,500,1000,1500,1700,1800,1900,1950,2000,2025].forEach(y=>{
+    if(y<TL_START||y>TL_END)return;
+    const div=document.createElement('div');
+    div.className='tl-tick'+(y%500===0||y===0?' maj':'');
+    div.style.left=(pctOf(y)*100).toFixed(2)+'%';
+    div.textContent=y<0?Math.abs(y)+'B':y;
+    div.title=(y<0?Math.abs(y)+' BCE':y+' CE');
+    div.onclick=ev=>{ev.stopPropagation();scrubTo(pctOf(y));};
+    ticks.appendChild(div);
+  });
+
+  // Track click
+  document.getElementById('tl-track').addEventListener('click',function(e){
+    if(e.target.id==='tl-handle')return;
+    const rect=this.getBoundingClientRect();
+    scrubTo(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)));
+  });
+
+  // Handle drag — mouse
+  const handle=document.getElementById('tl-handle');
+  handle.addEventListener('mousedown',e=>{tlDrag=true;e.preventDefault();});
+  document.addEventListener('mousemove',e=>{
+    if(!tlDrag)return;
+    const rect=document.getElementById('tl-track').getBoundingClientRect();
+    scrubTo(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),false);
+  });
+  document.addEventListener('mouseup',()=>{if(tlDrag){tlDrag=false;applyFilters();}});
+  // Touch
+  handle.addEventListener('touchstart',e=>{tlDrag=true;e.preventDefault();},{passive:false});
+  document.addEventListener('touchmove',e=>{
+    if(!tlDrag)return;
+    const rect=document.getElementById('tl-track').getBoundingClientRect();
+    scrubTo(Math.max(0,Math.min(1,(e.touches[0].clientX-rect.left)/rect.width)),false);
+  },{passive:true});
+  document.addEventListener('touchend',()=>{if(tlDrag){tlDrag=false;applyFilters();}});
+}
+
+function scrubTo(pct,andFilter=true){
+  const yr=Math.round(TL_START+pct*TL_SPAN);
+  activeYear=yr;
+  const p=(pct*100).toFixed(2)+'%';
+  document.getElementById('tl-fill').style.width=p;
+  document.getElementById('tl-handle').style.left=p;
+  const lbl=yr<0?Math.abs(yr)+' BCE':yr+' CE';
+  document.getElementById('tl-year-lbl').textContent=lbl;
+  const cnt=GEMS.filter(g=>g.year<=yr).length;
+  document.getElementById('tl-gcnt').textContent=cnt+' gem'+(cnt!==1?'s':'');
+  GEMS.forEach(g=>{
+    const b=document.getElementById('bump-'+g.name.replace(/[^a-z0-9]/gi,'_'));
+    if(!b)return;
+    if(g.year<=yr){b.style.opacity='.9';b.style.background=TC[g.type]||'#aaa';}
+    else{b.style.opacity='.1';b.style.background='#444';}
+  });
+  if(andFilter)applyFilters();
+}
+
+function resetTimeline(){
+  activeYear=null;
+  document.getElementById('tl-year-lbl').textContent='All time';
+  document.getElementById('tl-gcnt').textContent='';
+  document.getElementById('tl-fill').style.width='0%';
+  document.getElementById('tl-handle').style.left='0%';
+  document.querySelectorAll('.tl-bump').forEach(b=>{b.style.opacity='.35';b.style.background='';});
+  applyFilters();
+}
+
+function makeSVG(type,sz,carat){
+  const col=TC[type]||'#aaa',dk=TC_DK[type]||'#333',md=TC_MD[type]||'#888';
+  const r=Math.round(8+Math.sqrt(Math.min(carat,2000)/MAX_C)*10);
+  const cx=sz/2,cy=sz/2,pts=8;
+  let po='',inn='',ln='';
+  for(let i=0;i<pts;i++){
+    const a=(i/pts)*Math.PI*2-Math.PI/2,ao=((i+.5)/pts)*Math.PI*2-Math.PI/2;
+    po+=`${cx+Math.cos(a)*r},${cy+Math.sin(a)*r} `;
+    inn+=`${cx+Math.cos(ao)*(r*.44)},${cy+Math.sin(ao)*(r*.44)} `;
+    ln+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*r}" y2="${cy+Math.sin(a)*r}" stroke="${dk}" stroke-width=".4" opacity=".5"/>`;
+    ln+=`<line x1="${cx+Math.cos(ao)*(r*.44)}" y1="${cy+Math.sin(ao)*(r*.44)}" x2="${cx+Math.cos(ao)*r}" y2="${cy+Math.sin(ao)*r}" stroke="${dk}" stroke-width=".3" opacity=".3"/>`;
+  }
+  return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">
+    <polygon points="${po}" fill="${col}" opacity=".9"/>
+    <polygon points="${inn}" fill="${md}" opacity=".6"/>
+    ${ln}
+    <ellipse cx="${cx-r*.24}" cy="${cy-r*.3}" rx="${r*.17}" ry="${r*.09}" fill="white" opacity=".58" transform="rotate(-25,${cx},${cy})"/>
+  </svg>`;
+}
+
+function tileHTML(g,sz=44){
+  const rCol=RC[g.rarity]||'#888';
+  const esc=g.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const isSel=selectedGem&&selectedGem.name===g.name;
+  return`<div class="gem-tile${isSel?' sel':''}" data-gemname="${g.name.replace(/"/g,'&quot;')}" onclick="selectGem('${esc}')" title="${g.name} — ${g.carat}ct ${g.type}">
+    <div style="position:relative;width:${sz}px;height:${sz}px">
+      ${makeSVG(g.type,sz,g.carat)}
+      <span style="position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:${rCol};border:1px solid rgba(0,0,0,.4)"></span>
+      <span style="position:absolute;top:3px;left:8px;width:8px;height:4px;border-radius:50%;background:rgba(255,255,255,.52);transform:rotate(-28deg);pointer-events:none"></span>
+    </div>
+    <div class="gem-tile-name">${g.name.length>14?g.name.substring(0,13)+'…':g.name}</div>
+  </div>`;
+}
+
+function applyFilters(){
+  const vis=getFiltered();
+  document.getElementById('cnum').textContent=vis.length;
+  const byT={};TYPES.forEach(t=>byT[t]=[]);
+  vis.forEach(g=>{if(byT[g.type])byT[g.type].push(g)});
+  let html='';
+  if(!vis.length){
+    html='<div class="empty"><i class="ti ti-search" style="font-size:36px;display:block;margin-bottom:10px" aria-hidden="true"></i>No gems match your filters.</div>';
+  } else if(activeType!=='All'){
+    html=`<div class="sec-lbl">${activeType} <b>${vis.length}</b></div><div class="gems-grid">${vis.map(g=>tileHTML(g)).join('')}</div>`;
+  } else {
+    TYPES.forEach(t=>{
+      const tg=byT[t];if(!tg.length)return;
+      html+=`<div class="type-group">
+        <div class="tg-hdr">
+          <span class="tg-sw" style="background:${TC[t]}"></span>
+          <span class="tg-nm">${t}</span>
+          <span class="tg-ct">${tg.length} gems</span>
+        </div>
+        <div class="gems-grid">${tg.map(g=>tileHTML(g)).join('')}</div>
+      </div>`;
+    });
+  }
+  document.getElementById('gem-panel').innerHTML=html;
+}
+
+function filterType(t){
+  activeType=t;
+  document.querySelectorAll('.tbtn').forEach((d,i)=>{
+    d.classList.toggle('on',t==='All'?i===0:TYPES[i-1]===t);
+  });
+  updateBC();applyFilters();
+}
+
+function updateBC(){
+  const s1=document.getElementById('bc-s1'),bt=document.getElementById('bc-type');
+  if(activeType==='All'){s1.style.display='none';bt.style.display='none';}
+  else{s1.style.display='';bt.style.display='';bt.textContent=activeType;}
+}
+
+/* ── SELECT GEM → Now Viewing card + scroll to gem ── */
+function selectGem(name){
+  const g=GEMS.find(x=>x.name===name);
+  if(!g)return;
+  selectedGem=g;
+  renderDetail(g);
+  document.getElementById('detail-panel').classList.add('open');
+  applyFilters(); // re-render grid so selected tile gets .sel class
+
+  // Populate the Now Viewing card
+  const col=TC[g.type]||'#aaa';
+  const rCol=RC[g.rarity]||'#888';
+  document.getElementById('sel-pin-svg').innerHTML=makeSVG(g.type,58,g.carat);
+  document.getElementById('sel-pin-name').textContent=g.name;
+  document.getElementById('sel-pin-sci').textContent=g.sci;
+  document.getElementById('sel-pin-pills').innerHTML=
+    `<span class="sp-pill" style="background:${col}22;color:${col};border:1px solid ${col}55">${g.type}</span>
+     <span class="sp-pill" style="background:${rCol}22;color:${rCol};border:1px solid ${rCol}55">${g.rarity}</span>
+     <span class="sp-pill" style="background:#c8973a22;color:var(--gold);border:1px solid #c8973a55">${g.carat} ct</span>
+     <span class="sp-pill" style="background:#3a286022;color:var(--td);border:1px solid var(--b)">${g.origin}</span>`;
+  document.getElementById('sel-pin').classList.add('show');
+
+  // Show "OTHER GEMS" divider
+  const div=document.getElementById('grid-divider');
+  const others=getFiltered().filter(x=>x.name!==g.name);
+  div.textContent=`Other gems (${others.length})`;
+  div.classList.add('show');
+
+  // Scroll to selected tile after DOM updates
+  requestAnimationFrame(()=>scrollToSelected());
+}
+
+function scrollToSelected(){
+  const tile=document.querySelector('#gem-panel .gem-tile.sel');
+  if(tile){
+    tile.scrollIntoView({behavior:'smooth',block:'nearest'});
+    tile.style.transition='box-shadow .1s';
+    tile.style.boxShadow='0 0 0 3px rgba(200,151,58,.9)';
+    setTimeout(()=>{tile.style.boxShadow='';},700);
+  }
+}
+
+function closeDetail(){
+  document.getElementById('detail-panel').classList.remove('open');
+  document.getElementById('sel-pin').classList.remove('show');
+  document.getElementById('grid-divider').classList.remove('show');
+  selectedGem=null;
+  applyFilters();
+}
+
+function renderDetail(g){
+  const col=TC[g.type],rCol=RC[g.rarity]||'#888';
+  const sameType=GEMS.filter(x=>x.type===g.type&&x.name!==g.name);
+
+  // Prev/Next navigates the FILTERED set when filters active,
+  // or ALL gems when no filters active — context-aware navigation
+  const vis=getFiltered();
+  const useAll=vis.length===GEMS.length; // no filter active
+  const navList=useAll?GEMS:vis;
+  const idx=navList.findIndex(x=>x.name===g.name);
+  const prev=idx>0?navList[idx-1]:null;
+  const next=idx<navList.length-1?navList[idx+1]:null;
+  const pos=idx>=0?`${idx+1} / ${navList.length}`:'';
+  const ep=n=>n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+  document.getElementById('detail-inner').innerHTML=`
+    <div class="dp-hero">
+      <div style="flex-shrink:0">${makeSVG(g.type,70,g.carat)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="dp-name">${g.name}</div>
+        <div class="dp-sci">${g.sci}</div>
+        <div class="dp-pills">
+          <span class="dpp" style="background:${col}22;color:${col};border:1px solid ${col}55">${g.type}</span>
+          <span class="dpp" style="background:${rCol}22;color:${rCol};border:1px solid ${rCol}55">${g.rarity}</span>
+          <span class="dpp" style="background:#c8973a22;color:var(--gold);border:1px solid #c8973a55">${g.carat} ct</span>
+          ${pos?`<span class="dpp" style="background:#1a124022;color:var(--td);border:1px solid var(--b)">${pos}</span>`:''}
+        </div>
+      </div>
+    </div>
+
+    <div class="dp-desc">${g.desc}</div>
+
+    <div class="dp-stats">
+      <div class="dp-stat"><div class="dp-stat-lbl">Discovered</div><div class="dp-stat-val">${g.facts.discovered}</div></div>
+      <div class="dp-stat"><div class="dp-stat-lbl">Found in</div><div class="dp-stat-val" style="font-size:11px">${g.facts.location}</div></div>
+      <div class="dp-stat"><div class="dp-stat-lbl">Current home</div><div class="dp-stat-val" style="font-size:10px">${g.facts.currentHome}</div></div>
+      <div class="dp-stat"><div class="dp-stat-lbl">Origin</div><div class="dp-stat-val">${g.origin}</div></div>
+      <div class="dp-stat"><div class="dp-stat-lbl">Colour</div><div class="dp-stat-val" style="font-size:10px">${g.facts.colour}</div></div>
+      <div class="dp-stat"><div class="dp-stat-lbl">Cut</div><div class="dp-stat-val" style="font-size:10px">${g.facts.cut}</div></div>
+    </div>
+
+    ${sameType.length?`
+    <div class="dp-related-lbl">More ${g.type} gems <b>${sameType.length}</b></div>
+    <div class="dp-related-grid">${sameType.slice(0,8).map(sg=>{
+      const rC=RC[sg.rarity]||'#888';
+      const e2=sg.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return`<div class="gem-tile" onclick="selectGem('${e2}')" title="${sg.name}">
+        <div style="position:relative;width:38px;height:38px">
+          ${makeSVG(sg.type,38,sg.carat)}
+          <span style="position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:${rC};border:1px solid rgba(0,0,0,.4)"></span>
+        </div>
+        <div class="gem-tile-name">${sg.name.length>11?sg.name.substring(0,10)+'…':sg.name}</div>
+      </div>`;
+    }).join('')}</div>`:''}
+
+    <div class="dp-nav">
+      ${prev
+        ? `<button class="dp-nav-btn" onclick="selectGem('${ep(prev.name)}')" title="${prev.name}">
+             <span style="font-size:9px;opacity:.6;display:block;margin-bottom:1px">‹ Previous</span>
+             ${prev.name.substring(0,22)}
+           </button>`
+        : `<button class="dp-nav-btn" style="opacity:.25;cursor:default" disabled>‹ First gem</button>`}
+      ${pos ? `<div style="flex-shrink:0;padding:0 8px;font-size:10px;color:var(--td);align-self:center;text-align:center;white-space:nowrap">${pos}</div>` : ''}
+      ${next
+        ? `<button class="dp-nav-btn" onclick="selectGem('${ep(next.name)}')" title="${next.name}">
+             <span style="font-size:9px;opacity:.6;display:block;margin-bottom:1px">Next ›</span>
+             ${next.name.substring(0,22)}
+           </button>`
+        : `<button class="dp-nav-btn" style="opacity:.25;cursor:default" disabled>Last gem ›</button>`}
+    </div>
+  `;
+}
+
+applyFilters();
+buildTimeline();
+</script>
+</body>
+</html>
